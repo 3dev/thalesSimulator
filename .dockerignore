@@ -1,0 +1,11 @@
+.git
+.gitignore
+*.pdf
+*.test
+*.out
+*.cov
+docs
+deploy
+docker-compose.yml
+Dockerfile
+.dockerignore

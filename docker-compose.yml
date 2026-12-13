@@ -1,0 +1,42 @@
+# HSM simulator with tracing.
+#   hsm             -> host port 1500 (HSM host command TCP protocol)
+#   otel-collector  -> receives OTLP traces + metrics from the simulator
+#   jaeger          -> trace storage and UI at http://localhost:16686
+#
+#   docker compose up --build
+#   Host ports can be changed: HSM_PORT, JAEGER_UI_PORT, METRICS_PORT
+services:
+  hsm:
+    build: .
+    image: thales-simulator:latest
+    ports:
+      - "${HSM_PORT:-1500}:1500"
+    environment:
+      HSM_LOG_LEVEL: info
+      HSM_TELEMETRY_ENABLED: "true"
+      HSM_TELEMETRY_ENDPOINT: otel-collector:4317
+      HSM_TELEMETRY_INSECURE: "true"
+      HSM_TELEMETRY_SERVICE_NAME: thales-simulator
+      # Supply a real LMK only through the environment, never in config.yaml:
+      # HSM_LMK_PAIRS: "<20 comma separated 32H pairs>"
+      # HSM_LMK_CHECK_VALUE: "<16H>"
+    depends_on:
+      - otel-collector
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "${METRICS_PORT:-8889}:8889" # Prometheus metrics: http://localhost:8889/metrics
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "${JAEGER_UI_PORT:-16686}:16686" # Jaeger UI
+    restart: unless-stopped

@@ -1,0 +1,44 @@
+# HSM simulator configuration.
+# Every key can be overridden with an HSM_* environment variable,
+# e.g. HSM_SERVER_ADDR=:9998, HSM_LOG_LEVEL=debug.
+# Precedence: environment variable > this file > built-in default.
+server:
+  addr: ":1500"
+  max_connections: 64     # HSM maximum TCP sockets
+  header_length: 4        # message header length (m)
+  idle_timeout: 5m
+
+hsm:
+  double_length_zmk: true # untagged ZMK fields are 32H (CS console setting)
+  encrypted_decimalisation_tables: true # DA/EA tables: true = 16H under LMK, false = 16N plaintext
+  firmware: "0001-SIM0"   # reported by NC
+  pin_length: 4           # longest PIN in the LMK-encrypted PIN format (4..12)
+  user_storage_block: S   # user storage blocks: S/D/T (16/32/48 hex) or V (variable)
+  printer_dir: ""         # PIN mailer output directory; empty = no printer (error 16)
+  clear_pins: false       # enable BA/NG (clear PIN encrypt/decrypt)
+
+# The double-length Variant Test LMK is used by default (check value 268604).
+# Never put real LMK pairs in this file: it is not a secret store.
+# The check value is configured rather than computed because the HSM
+# algorithm is not public. Left empty, the Test LMK reports its well-known
+# value and any other LMK a simulator-specific one.
+# Supply a real LMK only through the environment:
+#   HSM_LMK_PAIRS=<20 comma separated pairs of 32H>
+#   HSM_LMK_CHECK_VALUE=<16H value to report from NC>
+#   HSM_LMK_OLD_PAIRS=<20 pairs> (key change storage, for AA/AC/AY/GE/KC/BW)
+#   HSM_LMK_KEYBLOCK_DES=<48H> (3DES key block LMK, LMK ID 01)
+#   HSM_LMK_KEYBLOCK_AES=<64H> (AES key block LMK, LMK ID 02)
+# The published test key block LMKs are loaded by default; set a variable
+# to "none" to unload that key block LMK.
+lmk:
+  check_value: ""
+
+log:
+  level: info   # debug | info | warn | error
+  format: json  # json | text
+
+telemetry:
+  enabled: false
+  endpoint: "localhost:4317"   # OTLP gRPC (OpenTelemetry Collector / Jaeger)
+  insecure: true
+  service_name: thales-simulator

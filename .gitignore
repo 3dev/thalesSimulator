@@ -1,0 +1,15 @@
+# Build output
+/thalesSimulator
+*.exe
+*.test
+*.out
+*.cov
+
+# Local documents (keep out of version control)
+*.pdf
+AGENT.md
+# Local environment / editor files
+.env
+.idea/
+.vscode/
+.claude/settings.local.json
