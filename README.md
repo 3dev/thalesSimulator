@@ -202,7 +202,7 @@ service/           HSM command handlers (only layer touching keys)
 service/crypto/    DES/TDES, AES, CMAC, cipher modes, variant scheme, key blocks (TR-31), KCV, MAC, PIN blocks (incl. ISO 4), DUKPT (TDES, AES), PVV/IBM/CVV, EMV (Options A/B/C, EMV2000, session keys, CVC3), RSA/ECC, MDC-2, TR-34
 ```
 
-This follows AGENT.md with two agreed exceptions. HTTP and NATS are replaced by raw TCP. There is no `db/` or `migrations/` because the simulator keeps no persistent state.
+
 
 ## License
 
